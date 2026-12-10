@@ -1166,21 +1166,25 @@ Disassembly of section .text:
     ce50:	00 00 
     ce52:	48 89 45 f8          	mov    %rax,-0x8(%rbp)
     ce56:	31 c0                	xor    %eax,%eax
-    ce58:	48 8d 4d f0          	lea    -0x10(%rbp),%rcx
-    ce5c:	48 8d 55 ec          	lea    -0x14(%rbp),%rdx
+    ce58:	48 8d 4d f0          	lea    -0x10(%rbp),%rcx         # -0x10(%rbp) = para2
+    ce5c:	48 8d 55 ec          	lea    -0x14(%rbp),%rdx         # -0x14(%rbp) = para1
     ce60:	48 8d 35 09 02 0f 00 	lea    0xf0209(%rip),%rsi        # fd070 <__rseq_flags+0x6c>
     ce67:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
     ce6b:	48 89 c7             	mov    %rax,%rdi
     ce6e:	b8 00 00 00 00       	mov    $0x0,%eax
     ce73:	e8 08 94 03 00       	call   46280 <__isoc99_sscanf>
-    ce78:	83 f8 02             	cmp    $0x2,%eax
+
+    ce78:	83 f8 02             	cmp    $0x2,%eax                    # %eax = 0x2  sscanf parses two values
     ce7b:	74 05                	je     ce82 <phase_4+0x45>
     ce7d:	e8 29 0c 00 00       	call   daab <explode_bomb>
+
     ce82:	8b 45 ec             	mov    -0x14(%rbp),%eax
-    ce85:	83 f8 07             	cmp    $0x7,%eax
+    ce85:	83 f8 07             	cmp    $0x7,%eax                    # 0x7 >= -0x14(%rbp) -> para1 <= 7
     ce88:	76 05                	jbe    ce8f <phase_4+0x52>
     ce8a:	e8 1c 0c 00 00       	call   daab <explode_bomb>
-    ce8f:	c7 45 f4 1f 00 00 00 	movl   $0x1f,-0xc(%rbp)
+
+    ce8f:	c7 45 f4 1f 00 00 00 	movl   $0x1f,-0xc(%rbp)             # -0xc(%rbp) = 0x1f
+
     ce96:	8b 45 ec             	mov    -0x14(%rbp),%eax
     ce99:	48 98                	cltq
     ce9b:	48 8d 14 c5 00 00 00 	lea    0x0(,%rax,8),%rdx
@@ -1188,27 +1192,28 @@ Disassembly of section .text:
     cea3:	48 8d 05 b6 bf 12 00 	lea    0x12bfb6(%rip),%rax        # 138e60 <table.0>
     ceaa:	48 8b 04 02          	mov    (%rdx,%rax,1),%rax
     ceae:	90                   	nop
-    ceaf:	ff e0                	jmp    *%rax
-    ceb1:	f7 5d f4             	negl   -0xc(%rbp)
+    ceaf:	ff e0                	jmp    *%rax                # %rax = (0x128360 + -0x14(%rbp) * 8) -> %rax = (0x128360 + para1 * 8)
+
+    ceb1:	f7 5d f4             	negl   -0xc(%rbp)           # 3*(((13*(-(-0xc(%rbp))-0x29a)) xor 0x2e2)+0x3e7)-0x11f = -0x10(%rbp)
     ceb4:	81 6d f4 9a 02 00 00 	subl   $0x29a,-0xc(%rbp)
-    cebb:	8b 55 f4             	mov    -0xc(%rbp),%edx
-    cebe:	89 d0                	mov    %edx,%eax
+    cebb:	8b 55 f4             	mov    -0xc(%rbp),%edx      # 3*(((13*-0xc(%rbp)) xor 0x2e2)+0x3e7)-0x11f = -0x10(%rbp)
+    cebe:	89 d0                	mov    %edx,%eax            # 3*(((13*%edx) xor 0x2e2)+0x3e7)-0x11f = -0x10(%rbp)
     cec0:	01 c0                	add    %eax,%eax
     cec2:	01 d0                	add    %edx,%eax
     cec4:	c1 e0 02             	shl    $0x2,%eax
     cec7:	01 d0                	add    %edx,%eax
-    cec9:	89 45 f4             	mov    %eax,-0xc(%rbp)
+    cec9:	89 45 f4             	mov    %eax,-0xc(%rbp)      # 3*((%eax xor 0x2e2)+0x3e7)-0x11f = -0x10(%rbp)
     cecc:	81 75 f4 e2 02 00 00 	xorl   $0x2e2,-0xc(%rbp)
     ced3:	81 45 f4 e7 03 00 00 	addl   $0x3e7,-0xc(%rbp)
-    ceda:	8b 55 f4             	mov    -0xc(%rbp),%edx
-    cedd:	89 d0                	mov    %edx,%eax
+    ceda:	8b 55 f4             	mov    -0xc(%rbp),%edx      # 3*-0xc(%rbp)-0x11f = -0x10(%rbp)
+    cedd:	89 d0                	mov    %edx,%eax            # 3*%edx-0x11f = -0x10(%rbp)
     cedf:	01 c0                	add    %eax,%eax
     cee1:	01 d0                	add    %edx,%eax
-    cee3:	89 45 f4             	mov    %eax,-0xc(%rbp)
+    cee3:	89 45 f4             	mov    %eax,-0xc(%rbp)      # %eax-0x159+0x3a = -0x10(%rbp) -> %eax-0x11f = -0x10(%rbp)
     cee6:	81 6d f4 59 01 00 00 	subl   $0x159,-0xc(%rbp)
     ceed:	83 45 f4 3a          	addl   $0x3a,-0xc(%rbp)
-    cef1:	8b 45 f0             	mov    -0x10(%rbp),%eax
-    cef4:	39 45 f4             	cmp    %eax,-0xc(%rbp)
+    cef1:	8b 45 f0             	mov    -0x10(%rbp),%eax     # -0x10(%rbp) = -0xc(%rbp)
+    cef4:	39 45 f4             	cmp    %eax,-0xc(%rbp)      # %eax = -0xc(%rbp)
     cef7:	74 05                	je     cefe <phase_4+0xc1>
     cef9:	e8 ad 0b 00 00       	call   daab <explode_bomb>
     cefe:	90                   	nop
