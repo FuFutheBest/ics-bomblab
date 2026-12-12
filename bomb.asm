@@ -1225,35 +1225,35 @@ Disassembly of section .text:
     cf13:	c9                   	leave
     cf14:	c3                   	ret
 
-000000000000cf15 <fun_5>:
+000000000000cf15 <fun_5>:       # fun5(a1, a2) a1:%rdi a2:%rsi (0 <= a2 <= a1 <= 0x14) (fun_5 returns $0x1f48)
     cf15:	55                   	push   %rbp
     cf16:	48 89 e5             	mov    %rsp,%rbp
     cf19:	53                   	push   %rbx
     cf1a:	48 83 ec 18          	sub    $0x18,%rsp
-    cf1e:	48 89 7d e8          	mov    %rdi,-0x18(%rbp)
-    cf22:	48 89 75 e0          	mov    %rsi,-0x20(%rbp)
+    cf1e:	48 89 7d e8          	mov    %rdi,-0x18(%rbp)     # -0x18(%rbp)=a1
+    cf22:	48 89 75 e0          	mov    %rsi,-0x20(%rbp)     # -0x20(%rbp)=a2
     cf26:	48 83 7d e0 00       	cmpq   $0x0,-0x20(%rbp)
-    cf2b:	74 0a                	je     cf37 <fun_5+0x22>
+    cf2b:	74 0a                	je     cf37 <fun_5+0x22>    # a2 ?= 0
     cf2d:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
     cf31:	48 3b 45 e8          	cmp    -0x18(%rbp),%rax
-    cf35:	75 07                	jne    cf3e <fun_5+0x29>
+    cf35:	75 07                	jne    cf3e <fun_5+0x29>    # a2 ?!= a1
     cf37:	b8 01 00 00 00       	mov    $0x1,%eax
-    cf3c:	eb 38                	jmp    cf76 <fun_5+0x61>
+    cf3c:	eb 38                	jmp    cf76 <fun_5+0x61>    # (a2 ==0 || a2 == a1) return 1
     cf3e:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
-    cf42:	48 8d 50 ff          	lea    -0x1(%rax),%rdx
+    cf42:	48 8d 50 ff          	lea    -0x1(%rax),%rdx      # %rdx = a2-1
     cf46:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
-    cf4a:	48 83 e8 01          	sub    $0x1,%rax
+    cf4a:	48 83 e8 01          	sub    $0x1,%rax            # %rax = a1-1
     cf4e:	48 89 d6             	mov    %rdx,%rsi
     cf51:	48 89 c7             	mov    %rax,%rdi
-    cf54:	e8 bc ff ff ff       	call   cf15 <fun_5>
+    cf54:	e8 bc ff ff ff       	call   cf15 <fun_5>         # fun5(a1-1, a2-1)
     cf59:	48 89 c3             	mov    %rax,%rbx
     cf5c:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
-    cf60:	48 8d 50 ff          	lea    -0x1(%rax),%rdx
-    cf64:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+    cf60:	48 8d 50 ff          	lea    -0x1(%rax),%rdx      # %rdx = a1-1
+    cf64:	48 8b 45 e0          	mov    -0x20(%rbp),%rax     # %rax = a2
     cf68:	48 89 c6             	mov    %rax,%rsi
     cf6b:	48 89 d7             	mov    %rdx,%rdi
-    cf6e:	e8 a2 ff ff ff       	call   cf15 <fun_5>
-    cf73:	48 01 d8             	add    %rbx,%rax
+    cf6e:	e8 a2 ff ff ff       	call   cf15 <fun_5>         # fun5(a1-1, a2)
+    cf73:	48 01 d8             	add    %rbx,%rax            # f(a1,a2) {(a2 ==0 || a2 == a1) return 1 ; f(a1-1,a2-1)+f(a1-1,a2);}
     cf76:	48 8b 5d f8          	mov    -0x8(%rbp),%rbx
     cf7a:	c9                   	leave
     cf7b:	c3                   	ret
@@ -1273,27 +1273,27 @@ Disassembly of section .text:
     cfa6:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
     cfaa:	48 89 c7             	mov    %rax,%rdi
     cfad:	b8 00 00 00 00       	mov    $0x0,%eax
-    cfb2:	e8 c9 92 03 00       	call   46280 <__isoc99_sscanf>
+    cfb2:	e8 c9 92 03 00       	call   46280 <__isoc99_sscanf> # "%ld %ld" a1:-0x18(%rbp) a2:-0x10(%rbp)
     cfb7:	83 f8 02             	cmp    $0x2,%eax
     cfba:	74 05                	je     cfc1 <phase_5+0x45>
     cfbc:	e8 ea 0a 00 00       	call   daab <explode_bomb>
-    cfc1:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
-    cfc5:	48 83 f8 14          	cmp    $0x14,%rax
-    cfc9:	7f 16                	jg     cfe1 <phase_5+0x65>
+    cfc1:	48 8b 45 e8          	mov    -0x18(%rbp),%rax 
+    cfc5:	48 83 f8 14          	cmp    $0x14,%rax           
+    cfc9:	7f 16                	jg     cfe1 <phase_5+0x65>      # a1 <= 0x14
     cfcb:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
     cfcf:	48 85 c0             	test   %rax,%rax
-    cfd2:	78 0d                	js     cfe1 <phase_5+0x65>
+    cfd2:	78 0d                	js     cfe1 <phase_5+0x65>      # a2 >= 0
     cfd4:	48 8b 55 f0          	mov    -0x10(%rbp),%rdx
     cfd8:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
     cfdc:	48 39 c2             	cmp    %rax,%rdx
-    cfdf:	7e 05                	jle    cfe6 <phase_5+0x6a>
+    cfdf:	7e 05                	jle    cfe6 <phase_5+0x6a>      # a2 <= a1 (0 <= a2 <= a1 <= 0x14)
     cfe1:	e8 c5 0a 00 00       	call   daab <explode_bomb>
     cfe6:	48 8b 55 f0          	mov    -0x10(%rbp),%rdx
     cfea:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
     cfee:	48 89 d6             	mov    %rdx,%rsi
     cff1:	48 89 c7             	mov    %rax,%rdi
-    cff4:	e8 1c ff ff ff       	call   cf15 <fun_5>
-    cff9:	48 3d 48 1f 00 00    	cmp    $0x1f48,%rax
+    cff4:	e8 1c ff ff ff       	call   cf15 <fun_5>             # fun_5(a1, a2)
+    cff9:	48 3d 48 1f 00 00    	cmp    $0x1f48,%rax             # %rax = $0x1f48 (fun_5 returns $0x1f48)
     cfff:	74 05                	je     d006 <phase_5+0x8a>
     d001:	e8 a5 0a 00 00       	call   daab <explode_bomb>
     d006:	90                   	nop
