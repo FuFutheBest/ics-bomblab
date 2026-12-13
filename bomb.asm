@@ -1310,9 +1310,9 @@ Disassembly of section .text:
     d01e:	48 89 e5             	mov    %rsp,%rbp
     d021:	41 54                	push   %r12
     d023:	48 83 ec 28          	sub    $0x28,%rsp
-    d027:	4c 8d 45 e0          	lea    -0x20(%rbp),%r8
-    d02b:	48 8d 4d e8          	lea    -0x18(%rbp),%rcx
-    d02f:	48 8d 55 f0          	lea    -0x10(%rbp),%rdx
+    d027:	4c 8d 45 e0          	lea    -0x20(%rbp),%r8             # a3: -0x20(%rbp)
+    d02b:	48 8d 4d e8          	lea    -0x18(%rbp),%rcx            # a2: -0x18(%rbp)
+    d02f:	48 8d 55 f0          	lea    -0x10(%rbp),%rdx            # a1: -0x10(%rbp)
     d033:	48 8d 35 44 00 0f 00 	lea    0xf0044(%rip),%rsi        # fd07e <__rseq_flags+0x7a>
     d03a:	b8 00 00 00 00       	mov    $0x0,%eax
     d03f:	e8 3c 92 03 00       	call   46280 <__isoc99_sscanf>
@@ -1321,9 +1321,9 @@ Disassembly of section .text:
     d049:	4c 8b 65 f0          	mov    -0x10(%rbp),%r12
     d04d:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
     d051:	48 8b 55 e0          	mov    -0x20(%rbp),%rdx
-    d055:	e8 15 00 00 00       	call   d06f <fun_6>
-    d05a:	72 0e                	jb     d06a <phase_6+0x4d>
-    d05c:	49 83 fa 64          	cmp    $0x64,%r10
+    d055:	e8 15 00 00 00       	call   d06f <fun_6>     # %rdx:a3 %rax:a2 %r12:a1
+    d05a:	72 0e                	jb     d06a <phase_6+0x4d> # requires clc
+    d05c:	49 83 fa 64          	cmp    $0x64,%r10       # after fun_6 call : %r10=0x64
     d060:	75 08                	jne    d06a <phase_6+0x4d>
     d062:	48 83 c4 28          	add    $0x28,%rsp
     d066:	41 5c                	pop    %r12
@@ -1331,27 +1331,30 @@ Disassembly of section .text:
     d069:	c3                   	ret
     d06a:	e8 3c 0a 00 00       	call   daab <explode_bomb>
 
+# test E E E^E ZF=(res==0) SF=sign-bit CF=OF=0
+# le ZF=1||SF!=0F
+
 000000000000d06f <fun_6>:
     d06f:	4d 85 e4             	test   %r12,%r12
-    d072:	7e 3c                	jle    d0b0 <fun_6+0x41>
-    d074:	49 81 fc e8 03 00 00 	cmp    $0x3e8,%r12
+    d072:	7e 3c                	jle    d0b0 <fun_6+0x41>  # a1 a2 a3 : >0
+    d074:	49 81 fc e8 03 00 00 	cmp    $0x3e8,%r12        # a1<0x3e8
     d07b:	7d 33                	jge    d0b0 <fun_6+0x41>
-    d07d:	48 85 c0             	test   %rax,%rax
+    d07d:	48 85 c0             	test   %rax,%rax          # a2!=0
     d080:	7e 2e                	jle    d0b0 <fun_6+0x41>
-    d082:	48 3d e8 03 00 00    	cmp    $0x3e8,%rax
+    d082:	48 3d e8 03 00 00    	cmp    $0x3e8,%rax        # a2<0x3e8
     d088:	7d 26                	jge    d0b0 <fun_6+0x41>
-    d08a:	48 85 d2             	test   %rdx,%rdx
+    d08a:	48 85 d2             	test   %rdx,%rdx          # a3!=0
     d08d:	7e 21                	jle    d0b0 <fun_6+0x41>
-    d08f:	48 81 fa e8 03 00 00 	cmp    $0x3e8,%rdx
+    d08f:	48 81 fa e8 03 00 00 	cmp    $0x3e8,%rdx        # a3<0x3e8
     d096:	7d 18                	jge    d0b0 <fun_6+0x41>
     d098:	49 39 d4             	cmp    %rdx,%r12
-    d09b:	7d 13                	jge    d0b0 <fun_6+0x41>
-    d09d:	48 39 c2             	cmp    %rax,%rdx
+    d09b:	7d 13                	jge    d0b0 <fun_6+0x41>  # a1<a3 
+    d09d:	48 39 c2             	cmp    %rax,%rdx          # a3<a2 (a1<a3<a2<0x3e8)
     d0a0:	7d 0e                	jge    d0b0 <fun_6+0x41>
-    d0a2:	4d 8d 54 04 08       	lea    0x8(%r12,%rax,1),%r10
-    d0a7:	4c 0f af d2          	imul   %rdx,%r10
-    d0ab:	49 29 c2             	sub    %rax,%r10
-    d0ae:	f8                   	clc
+    d0a2:	4d 8d 54 04 08       	lea    0x8(%r12,%rax,1),%r10 # %r10=0x8+a1+a2
+    d0a7:	4c 0f af d2          	imul   %rdx,%r10 # a3*(0x8+a1+a2)
+    d0ab:	49 29 c2             	sub    %rax,%r10 # a3*(8+a1+a2)-a2=0x64
+    d0ae:	f8                   	clc    # CF=0
     d0af:	c3                   	ret
     d0b0:	f9                   	stc
     d0b1:	c3                   	ret
