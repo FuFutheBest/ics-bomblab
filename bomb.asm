@@ -1362,69 +1362,99 @@ Disassembly of section .text:
 000000000000d0b2 <phase_7>:
     d0b2:	55                   	push   %rbp
     d0b3:	48 89 e5             	mov    %rsp,%rbp
-    d0b6:	48 83 ec 20          	sub    $0x20,%rsp
-    d0ba:	48 89 7d e8          	mov    %rdi,-0x18(%rbp)
-    d0be:	c7 45 f0 07 00 00 00 	movl   $0x7,-0x10(%rbp)
-    d0c5:	c7 45 f4 00 00 00 00 	movl   $0x0,-0xc(%rbp)
+    d0b6:	48 83 ec 20          	sub    $0x20,%rsp                   # %rdi string pointer char* s
+    d0ba:	48 89 7d e8          	mov    %rdi,-0x18(%rbp)             # -0x18(%rbp):s
+    d0be:	c7 45 f0 07 00 00 00 	movl   $0x7,-0x10(%rbp)             # -0x10(%rbp):0x7   4byte
+    d0c5:	c7 45 f4 00 00 00 00 	movl   $0x0,-0xc(%rbp)              # -0xc(%rbp) :0x0   4byte
     d0cc:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
-    d0d0:	48 89 45 f8          	mov    %rax,-0x8(%rbp)
+    d0d0:	48 89 45 f8          	mov    %rax,-0x8(%rbp)              # -0x8(%rbp):s (copy of s)
     d0d4:	e9 91 00 00 00       	jmp    d16a <phase_7+0xb8>
+
     d0d9:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
     d0dd:	0f b6 00             	movzbl (%rax),%eax
-    d0e0:	0f be c0             	movsbl %al,%eax
+    d0e0:	0f be c0             	movsbl %al,%eax             # %eax = *s current check char
     d0e3:	83 f8 55             	cmp    $0x55,%eax
-    d0e6:	74 1b                	je     d103 <phase_7+0x51>
+    d0e6:	74 1b                	je     d103 <phase_7+0x51>  # *s == 0x55(U)  -0x10(%rbp)--
     d0e8:	83 f8 55             	cmp    $0x55,%eax
-    d0eb:	7f 2e                	jg     d11b <phase_7+0x69>
+    d0eb:	7f 2e                	jg     d11b <phase_7+0x69>  # *s < 0x55 !
     d0ed:	83 f8 52             	cmp    $0x52,%eax
-    d0f0:	74 23                	je     d115 <phase_7+0x63>
+    d0f0:	74 23                	je     d115 <phase_7+0x63>  # *s == 0x52(R) -0xc(%rbp)++
     d0f2:	83 f8 52             	cmp    $0x52,%eax
-    d0f5:	7f 24                	jg     d11b <phase_7+0x69>
+    d0f5:	7f 24                	jg     d11b <phase_7+0x69>  # *s < 0x52 !
     d0f7:	83 f8 44             	cmp    $0x44,%eax
-    d0fa:	74 0d                	je     d109 <phase_7+0x57>
+    d0fa:	74 0d                	je     d109 <phase_7+0x57>  # *s == 0x44(D) -0x10(%rbp)++
     d0fc:	83 f8 4c             	cmp    $0x4c,%eax
-    d0ff:	74 0e                	je     d10f <phase_7+0x5d>
+    d0ff:	74 0e                	je     d10f <phase_7+0x5d>  # *s == 0x4c(L) -0xc(%rbp)--
     d101:	eb 18                	jmp    d11b <phase_7+0x69>
-    d103:	83 6d f0 01          	subl   $0x1,-0x10(%rbp)
+
+    d103:	83 6d f0 01          	subl   $0x1,-0x10(%rbp)     # -0x10(%rbp)--
     d107:	eb 17                	jmp    d120 <phase_7+0x6e>
-    d109:	83 45 f0 01          	addl   $0x1,-0x10(%rbp)
+    d109:	83 45 f0 01          	addl   $0x1,-0x10(%rbp)     # -0x10(%rbp)++
     d10d:	eb 11                	jmp    d120 <phase_7+0x6e>
-    d10f:	83 6d f4 01          	subl   $0x1,-0xc(%rbp)
+    d10f:	83 6d f4 01          	subl   $0x1,-0xc(%rbp)      # -0xc(%rbp)--
     d113:	eb 0b                	jmp    d120 <phase_7+0x6e>
-    d115:	83 45 f4 01          	addl   $0x1,-0xc(%rbp)
+    d115:	83 45 f4 01          	addl   $0x1,-0xc(%rbp)      # -0xc(%rbp)++
     d119:	eb 05                	jmp    d120 <phase_7+0x6e>
     d11b:	e8 8b 09 00 00       	call   daab <explode_bomb>
+
     d120:	83 7d f0 00          	cmpl   $0x0,-0x10(%rbp)
-    d124:	78 12                	js     d138 <phase_7+0x86>
+    d124:	78 12                	js     d138 <phase_7+0x86> 
     d126:	83 7d f0 07          	cmpl   $0x7,-0x10(%rbp)
-    d12a:	7f 0c                	jg     d138 <phase_7+0x86>
+    d12a:	7f 0c                	jg     d138 <phase_7+0x86> # 0 <= -0x10(%rbp) <= 7 
+
     d12c:	83 7d f4 00          	cmpl   $0x0,-0xc(%rbp)
     d130:	78 06                	js     d138 <phase_7+0x86>
     d132:	83 7d f4 07          	cmpl   $0x7,-0xc(%rbp)
-    d136:	7e 05                	jle    d13d <phase_7+0x8b>
+    d136:	7e 05                	jle    d13d <phase_7+0x8b> # 0 <= -0xc(%rbp) <= 7
     d138:	e8 6e 09 00 00       	call   daab <explode_bomb>
+
     d13d:	8b 45 f0             	mov    -0x10(%rbp),%eax
     d140:	48 98                	cltq
     d142:	48 8d 15 47 ff 0e 00 	lea    0xeff47(%rip),%rdx        # fd090 <walls>
+
+    # -0x10(%rbp)        0  1          2          3  4  5  6          7
+    #            (fd090) 09 ea (fd092) 6d (fd093) 4c 1a 67 20 (fd097) 8e 
+    # 0 -> c= 1/2/4/5/6/7 || 1 -> c= 0/2/4 || 2 -> c= 1/4/7 || 3 -> c= 0/1/4/5/7 || 4 -> c=0/2/5/6/7 
+    # 5 -> c= 3/4/7 6 -> c=1/2/3/4/6/7 || 7 -> c = 0/4/5/6
+    ; (U)  -0x10(%rbp)--
+    ; (R) -0xc(%rbp)++  
+    ; (D) -0x10(%rbp)++ 
+    ; (L) -0xc(%rbp)--      
+    # (-0x10 -0xc)%rbp : (7,0) -> (0,7)
+    # URRRRDRR(7,6)U(6,6)R(6,7)U(5,7)ULL(4,5)UL(3,4)U(2,4)U(1,4)URRR(0,7)
+    ;    0 1 2 3 4 5 6 7               0 1 2 3 4 5 6 7
+    ;   ┌─────────────────┐           ┌─────────────────┐
+    ; 0 │ # . . # . . . E │         0 │ # . . # * * * E │
+    ; 1 │ . # . # . # # # │         1 │ . # . # * # # # │
+    ; 2 │ # . # # . # # . │         2 │ # . # # * # # . │
+    ; 3 │ . . # # . . # . │         3 │ . . # # * * # . │
+    ; 4 │ . # . # # . . . │         4 │ . # . # # * * * │
+    ; 5 │ # # # . . # # . │         5 │ # # # . . # # * │
+    ; 6 │ . . . . . # . . │         6 │ * * * * * # * * │
+    ; 7 │ S # # # . . . # │         7 │ S # # # * * * # │
+    ;   └─────────────────┘           └─────────────────┘ follow the star
+
     d149:	0f b6 04 10          	movzbl (%rax,%rdx,1),%eax
     d14d:	0f b6 d0             	movzbl %al,%edx
     d150:	8b 45 f4             	mov    -0xc(%rbp),%eax
     d153:	89 c1                	mov    %eax,%ecx
     d155:	d3 fa                	sar    %cl,%edx
-    d157:	89 d0                	mov    %edx,%eax
-    d159:	83 e0 01             	and    $0x1,%eax
+    d157:	89 d0                	mov    %edx,%eax            # %eax = ((fd090+(-0x10(%rbp))) 1byte) >> -0xc(%rbp)
+    d159:	83 e0 01             	and    $0x1,%eax            # last bit of %eax =0
     d15c:	85 c0                	test   %eax,%eax
-    d15e:	74 05                	je     d165 <phase_7+0xb3>
+    d15e:	74 05                	je     d165 <phase_7+0xb3>  # %eax=0
     d160:	e8 46 09 00 00       	call   daab <explode_bomb>
-    d165:	48 83 45 f8 01       	addq   $0x1,-0x8(%rbp)
+
+    d165:	48 83 45 f8 01       	addq   $0x1,-0x8(%rbp)      # s(-0x8rbp)++ next char
     d16a:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
     d16e:	0f b6 00             	movzbl (%rax),%eax
     d171:	84 c0                	test   %al,%al
-    d173:	0f 85 60 ff ff ff    	jne    d0d9 <phase_7+0x27>
+    d173:	0f 85 60 ff ff ff    	jne    d0d9 <phase_7+0x27>  # (*s) == "\0" jmp out of the loop
+
     d179:	83 7d f0 00          	cmpl   $0x0,-0x10(%rbp)
-    d17d:	75 06                	jne    d185 <phase_7+0xd3>
+    d17d:	75 06                	jne    d185 <phase_7+0xd3>  # require -0x10(%rbp)==0
     d17f:	83 7d f4 07          	cmpl   $0x7,-0xc(%rbp)
-    d183:	74 05                	je     d18a <phase_7+0xd8>
+    d183:	74 05                	je     d18a <phase_7+0xd8>  # require -0xc(%rbp)==7
     d185:	e8 21 09 00 00       	call   daab <explode_bomb>
     d18a:	90                   	nop
     d18b:	c9                   	leave
