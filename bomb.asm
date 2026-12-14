@@ -1648,12 +1648,14 @@ Disassembly of section .text:
     d37b:	55                   	push   %rbp
     d37c:	48 89 e5             	mov    %rsp,%rbp
     d37f:	48 83 c4 80          	add    $0xffffffffffffff80,%rsp
-    d383:	48 89 7d 88          	mov    %rdi,-0x78(%rbp)
+    d383:	48 89 7d 88          	mov    %rdi,-0x78(%rbp)   # -0x78(%rbp) = %rdi(input)
     d387:	64 48 8b 04 25 28 00 	mov    %fs:0x28,%rax
     d38e:	00 00 
-    d390:	48 89 45 f8          	mov    %rax,-0x8(%rbp)
+    d390:	48 89 45 f8          	mov    %rax,-0x8(%rbp)    # -0x8(%rbp) stack check code
     d394:	31 c0                	xor    %eax,%eax
-    d396:	c7 45 98 00 00 00 00 	movl   $0x0,-0x68(%rbp)
+
+    d396:	c7 45 98 00 00 00 00 	movl   $0x0,-0x68(%rbp)   # -0x68(%rbp) = 0
+
     d39d:	48 8d 45 b0          	lea    -0x50(%rbp),%rax
     d3a1:	48 8d 78 30          	lea    0x30(%rax),%rdi
     d3a5:	48 8d 45 b0          	lea    -0x50(%rbp),%rax
@@ -1668,8 +1670,10 @@ Disassembly of section .text:
     d3cb:	e8 b0 8e 03 00       	call   46280 <__isoc99_sscanf>
     d3d0:	83 f8 03             	cmp    $0x3,%eax
     d3d3:	74 05                	je     d3da <phase_8+0x5f>
-    d3d5:	e8 d1 06 00 00       	call   daab <explode_bomb>
-    d3da:	c7 45 9c 00 00 00 00 	movl   $0x0,-0x64(%rbp)
+    d3d5:	e8 d1 06 00 00       	call   daab <explode_bomb>  # a1:-0x30(%rbp) a2:-0x28(%rbp) a3:-0x20(%rbp)
+
+
+    d3da:	c7 45 9c 00 00 00 00 	movl   $0x0,-0x64(%rbp)     # -0x64(%rbp) = 0
     d3e1:	eb 12                	jmp    d3f5 <phase_8+0x7a>
     d3e3:	8b 45 9c             	mov    -0x64(%rbp),%eax
     d3e6:	48 98                	cltq
@@ -1677,68 +1681,76 @@ Disassembly of section .text:
     d3ef:	00 00 
     d3f1:	83 45 9c 01          	addl   $0x1,-0x64(%rbp)
     d3f5:	83 7d 9c 03          	cmpl   $0x3,-0x64(%rbp)
-    d3f9:	7e e8                	jle    d3e3 <phase_8+0x68>
-    d3fb:	c7 45 e8 00 00 00 00 	movl   $0x0,-0x18(%rbp)
-    d402:	c7 45 ec 00 00 00 00 	movl   $0x0,-0x14(%rbp)
+    d3f9:	7e e8                	jle    d3e3 <phase_8+0x68> # -0x50(%rbp)=-0x48(%rbp)=-0x40(%rbp)=-0x38(%rbp)=0 -0x64(%rbp)=4
+
+    d3fb:	c7 45 e8 00 00 00 00 	movl   $0x0,-0x18(%rbp) # -018(%rbp)=0
+    d402:	c7 45 ec 00 00 00 00 	movl   $0x0,-0x14(%rbp) # -014(%rbp)=0
     d409:	e9 b7 00 00 00       	jmp    d4c5 <phase_8+0x14a>
+
     d40e:	8b 45 e8             	mov    -0x18(%rbp),%eax
     d411:	85 c0                	test   %eax,%eax
     d413:	78 08                	js     d41d <phase_8+0xa2>
     d415:	8b 45 e8             	mov    -0x18(%rbp),%eax
     d418:	83 f8 18             	cmp    $0x18,%eax
-    d41b:	7e 05                	jle    d422 <phase_8+0xa7>
+    d41b:	7e 05                	jle    d422 <phase_8+0xa7> # ! 0 < -0x18(%rbp)<=0x18
     d41d:	e8 89 06 00 00       	call   daab <explode_bomb>
+
     d422:	8b 45 98             	mov    -0x68(%rbp),%eax
     d425:	8d 50 01             	lea    0x1(%rax),%edx
-    d428:	89 55 98             	mov    %edx,-0x68(%rbp)
+    d428:	89 55 98             	mov    %edx,-0x68(%rbp) # -0x68(%rbp)++
+
     d42b:	3d e7 03 00 00       	cmp    $0x3e7,%eax
-    d430:	7e 05                	jle    d437 <phase_8+0xbc>
+    d430:	7e 05                	jle    d437 <phase_8+0xbc> # ! -0x68(%rbp) <= 0x3e8
     d432:	e8 74 06 00 00       	call   daab <explode_bomb>
+
     d437:	8b 45 e8             	mov    -0x18(%rbp),%eax
     d43a:	8d 50 01             	lea    0x1(%rax),%edx
-    d43d:	89 55 e8             	mov    %edx,-0x18(%rbp)
+    d43d:	89 55 e8             	mov    %edx,-0x18(%rbp) # -0x18(%rbp)++
     d440:	48 98                	cltq
+
     d442:	48 8d 14 00          	lea    (%rax,%rax,1),%rdx
     d446:	48 8d 05 53 fc 0e 00 	lea    0xefc53(%rip),%rax        # fd0a0 <program>
-    d44d:	0f b7 04 02          	movzwl (%rdx,%rax,1),%eax
+    d44d:	0f b7 04 02          	movzwl (%rdx,%rax,1),%eax   # -0x6a(%rbp) = (fd0a0 + 2 * "old" -0x18(%rbp))
     d451:	66 89 45 96          	mov    %ax,-0x6a(%rbp)
     d455:	0f b7 45 96          	movzwl -0x6a(%rbp),%eax
     d459:	83 e0 0f             	and    $0xf,%eax
-    d45c:	89 45 a0             	mov    %eax,-0x60(%rbp)
+    d45c:	89 45 a0             	mov    %eax,-0x60(%rbp)     # -0x60(%rbp) = last four bit of -0x6a(%rbp)
     d45f:	0f b7 45 96          	movzwl -0x6a(%rbp),%eax
     d463:	66 c1 e8 06          	shr    $0x6,%ax
     d467:	0f b7 c0             	movzwl %ax,%eax
     d46a:	83 e0 03             	and    $0x3,%eax
-    d46d:	89 45 a4             	mov    %eax,-0x5c(%rbp)
+    d46d:	89 45 a4             	mov    %eax,-0x5c(%rbp)     # -0x5c(%rbp) = 7-8 bit of -0x6a(%rbp)
     d470:	0f b7 45 96          	movzwl -0x6a(%rbp),%eax
     d474:	66 c1 e8 04          	shr    $0x4,%ax
     d478:	0f b7 c0             	movzwl %ax,%eax
     d47b:	83 e0 03             	and    $0x3,%eax
-    d47e:	89 45 a8             	mov    %eax,-0x58(%rbp)
+    d47e:	89 45 a8             	mov    %eax,-0x58(%rbp)     # -0x58(%rbp) = 5-6 bit of -0x6a(%rbp)
     d481:	0f b7 45 96          	movzwl -0x6a(%rbp),%eax
     d485:	66 c1 e8 08          	shr    $0x8,%ax
     d489:	0f be c0             	movsbl %al,%eax
-    d48c:	89 45 ac             	mov    %eax,-0x54(%rbp)
+    d48c:	89 45 ac             	mov    %eax,-0x54(%rbp)     # -0x54(%rbp) = >8 bit sign extension of -0x6a(%rbp)
     d48f:	83 7d a0 07          	cmpl   $0x7,-0x60(%rbp)
-    d493:	7e 05                	jle    d49a <phase_8+0x11f>
+    d493:	7e 05                	jle    d49a <phase_8+0x11f> # ! last four bit of -0x6a(%rbp) <= 7
     d495:	e8 11 06 00 00       	call   daab <explode_bomb>
     d49a:	8b 45 a0             	mov    -0x60(%rbp),%eax
     d49d:	48 98                	cltq
     d49f:	48 8d 14 c5 00 00 00 	lea    0x0(,%rax,8),%rdx
     d4a6:	00 
     d4a7:	48 8d 05 f2 b9 12 00 	lea    0x12b9f2(%rip),%rax        # 138ea0 <op_table>
-    d4ae:	4c 8b 04 02          	mov    (%rdx,%rax,1),%r8
+    d4ae:	4c 8b 04 02          	mov    (%rdx,%rax,1),%r8    # r8 = 8*(-0x60(%rbp)) + 138ea0 function op_(-60(%rbp))
     d4b2:	8b 4d ac             	mov    -0x54(%rbp),%ecx
     d4b5:	8b 55 a8             	mov    -0x58(%rbp),%edx
     d4b8:	8b 75 a4             	mov    -0x5c(%rbp),%esi
     d4bb:	48 8d 45 b0          	lea    -0x50(%rbp),%rax
     d4bf:	48 89 c7             	mov    %rax,%rdi
-    d4c2:	41 ff d0             	call   *%r8
+    d4c2:	41 ff d0             	call   *%r8 # on first loop call op_5
+
     d4c5:	8b 45 ec             	mov    -0x14(%rbp),%eax
     d4c8:	85 c0                	test   %eax,%eax
-    d4ca:	0f 84 3e ff ff ff    	je     d40e <phase_8+0x93>
+    d4ca:	0f 84 3e ff ff ff    	je     d40e <phase_8+0x93>      # jmp when -0x14(%rbp)==0
     d4d0:	90                   	nop
-    d4d1:	48 8b 45 f8          	mov    -0x8(%rbp),%rax
+
+    d4d1:	48 8b 45 f8          	mov    -0x8(%rbp),%rax          # check stack
     d4d5:	64 48 2b 04 25 28 00 	sub    %fs:0x28,%rax
     d4dc:	00 00 
     d4de:	74 05                	je     d4e5 <phase_8+0x16a>
